@@ -1,0 +1,1731 @@
+/* Game layer. Loads after style.css and only animates transform and opacity,
+   so it stays smooth on phones. Reduced-motion rules are at the end. */
+
+/* ---------- Night sky ---------- */
+.sky {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 50% at 85% 0%, #5a3fd6 0%, transparent 70%),
+    radial-gradient(60% 45% at 0% 100%, #0d6b5e 0%, transparent 70%),
+    linear-gradient(180deg, #0b0650 0%, #150a86 55%, #2a1799 100%);
+}
+.game-on .sky {
+  display: block;
+}
+body.game-on {
+  background: transparent;
+}
+html:has(body.game-on) {
+  background: #0f0869;
+}
+.stars {
+  position: absolute;
+  inset: 0 0 -400px;
+  background-image:
+    radial-gradient(1.5px 1.5px at 40px 60px, #fff, transparent),
+    radial-gradient(1px 1px at 130px 190px, #cfc8ff, transparent),
+    radial-gradient(2px 2px at 260px 110px, #fff, transparent),
+    radial-gradient(1px 1px at 330px 310px, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 190px 350px, #9dffc6, transparent),
+    radial-gradient(1px 1px at 70px 290px, #ffe6ac, transparent);
+  background-size: 400px 400px;
+  animation: drift 90s linear infinite;
+}
+.stars.near {
+  background-size: 640px 400px;
+  background-position: 215px 145px;
+  opacity: 0.7;
+  animation-duration: 45s;
+}
+.comet {
+  position: absolute;
+  top: 12%;
+  left: 100%;
+  width: 150px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff, transparent);
+  opacity: 0;
+  animation: comet 9s linear infinite;
+}
+.comet.two {
+  top: 38%;
+  animation-duration: 14s;
+  animation-delay: 5s;
+}
+@keyframes drift {
+  to {
+    transform: translateY(-400px);
+  }
+}
+@keyframes comet {
+  0%,
+  82% {
+    opacity: 0;
+    transform: rotate(-18deg) translateX(0);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-18deg) translateX(-125vw);
+  }
+}
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 70;
+  pointer-events: none;
+}
+
+/* ---------- Header and XP bar ---------- */
+.game-on header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #0d0759;
+  border-bottom-color: #ffffff1f;
+}
+.game-on .logo-mark {
+  background: #2a1fb8;
+}
+.game-on .logo b {
+  color: #fff;
+}
+.game-on .logo small {
+  color: #b9b3ee;
+}
+.game-on .nav button {
+  color: #d8d4ff;
+}
+.game-on .nav button.active {
+  background: #ffffff1f;
+  color: #fff;
+}
+.game-on footer {
+  background: #0a0548b3;
+  border-top-color: #ffffff1f;
+  color: #c3beee;
+}
+.game-on .footnote {
+  color: #c3beee;
+}
+.nav button {
+  white-space: nowrap;
+}
+#sound-toggle {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+}
+#sound-toggle[aria-pressed="true"] {
+  color: var(--green);
+}
+#sound-toggle[aria-pressed="false"] .sound-on,
+#sound-toggle[aria-pressed="true"] .sound-off {
+  display: none;
+}
+#xp-hud {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  padding: 6px 14px 6px 7px;
+  border-radius: 14px;
+  background: #ffffff17;
+  border: 1px solid #ffffff2e;
+  color: #fff;
+}
+.quest-active #xp-hud,
+.done-screen #xp-hud {
+  display: flex;
+}
+#xp-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #ffe6a1, #f3b24a);
+  font-size: 1.15rem;
+}
+#xp-hud p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#xp-hud p > span {
+  color: #ffd477;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.xp-track {
+  width: 190px;
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #ffffff2b;
+}
+.xp-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffb84d, #ffe08f);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+#xp-hud.bump {
+  animation: bump 0.45s ease-out;
+}
+@keyframes bump {
+  35% {
+    transform: scale(1.09);
+    border-color: #ffd477;
+  }
+}
+
+/* ---------- Welcome screen ---------- */
+/* A slightly larger sprite hides the neighbouring picture at the edges. */
+.scene-art.scene-art {
+  background-size: 204% 204%;
+}
+.scene-art.scene-0 {
+  background-position: 1% 1%;
+}
+.scene-art.scene-1 {
+  background-position: 99% 1%;
+}
+.scene-art.scene-2 {
+  background-position: 1% 99%;
+}
+.scene-art.scene-3 {
+  background-position: 99% 99%;
+}
+.game-on .game-hero {
+  border: 1px solid #ffffff2b;
+  box-shadow:
+    0 0 0 6px #ffffff0a,
+    0 30px 70px #04012e99;
+}
+.rise {
+  display: inline-block;
+  animation: rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.rise + br + .rise {
+  animation-delay: 0.14s;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(3deg);
+  }
+}
+.hero-visual {
+  perspective: 900px;
+}
+.game-hero .loot {
+  position: absolute;
+  z-index: 4;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  font-weight: 850;
+  box-shadow: 0 10px 24px #05013a80;
+  animation: ticketFloat 3.4s ease-in-out infinite;
+}
+.loot-xp {
+  top: 1%;
+  left: -3%;
+  background: var(--green);
+  color: #0e4327;
+}
+.loot-rank {
+  top: 15%;
+  right: -3%;
+  background: #fff;
+  color: var(--blue);
+  animation-duration: 4.3s;
+}
+.primary.cta {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 5px 0 #17a653,
+    0 14px 34px #31eb7c4d;
+}
+.primary.cta:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #17a653;
+}
+.primary.cta::after,
+.mission-footer.ready .primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, #ffffffa6 50%, transparent 65%);
+  animation: sweep 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.primary.cta span {
+  animation: nudgeRight 1.1s ease-in-out infinite;
+}
+@keyframes sweep {
+  0%,
+  45% {
+    transform: translateX(-110%);
+  }
+  85%,
+  100% {
+    transform: translateX(110%);
+  }
+}
+@keyframes nudgeRight {
+  50% {
+    transform: translateX(6px);
+  }
+}
+.quest-map {
+  position: relative;
+  margin-top: 16px;
+  padding: 24px 12px 20px;
+  border-radius: 20px;
+  background: #ffffff12;
+  border: 1px solid #ffffff2b;
+  color: #fff;
+}
+.quest-map ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.quest-map li {
+  animation: pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  animation-delay: calc(0.35s + var(--i) * 0.12s);
+}
+.map-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: #2a1fb8;
+  border: 3px solid #a59afa;
+  font-size: 1.5rem;
+}
+.quest-map li:first-child .map-node {
+  border-color: var(--green);
+}
+.quest-map li:last-child .map-node {
+  border-color: var(--gold);
+  background: #6b4a12;
+}
+.quest-map b {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+.quest-map small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.8rem;
+  color: #cfcaf7;
+}
+.map-line {
+  position: absolute;
+  top: 52px;
+  left: 12.5%;
+  right: 12.5%;
+  border-top: 3px dashed #ffffff5c;
+}
+.map-line i {
+  position: absolute;
+  z-index: 1;
+  inset: -20px 0 auto;
+  font-style: normal;
+  font-size: 1.6rem;
+  line-height: 36px;
+  color: var(--green);
+  animation: mapFlight 9s ease-in-out infinite;
+}
+@keyframes mapFlight {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  8%,
+  88% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: translateX(97%);
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.event-tile {
+  transition: transform 0.2s;
+}
+.game-on .event-tile:hover {
+  transform: translateY(-3px);
+}
+
+/* ---------- Mission board ---------- */
+@media (min-width: 961px) {
+  .game-on .game-world .side {
+    top: 92px;
+  }
+}
+.game-on .game-world .side {
+  background: linear-gradient(170deg, #3a31c4, #1a0f9c 60%, #120a72);
+  border-color: #ffffff3d;
+}
+.game-on .game-world .mission-board {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 6px #ffffff17,
+    0 26px 60px #04012e80;
+}
+.game-world .choice-group {
+  scroll-margin-top: 86px;
+}
+.level-scene {
+  animation: none;
+}
+.game-world .mission-board .progress-track {
+  position: relative;
+  height: 12px;
+  margin-top: 34px;
+  overflow: visible;
+}
+.progress-track > div {
+  border-radius: inherit;
+}
+#progress-runner {
+  position: absolute;
+  bottom: 7px;
+  width: 30px;
+  margin-left: -17px;
+  text-align: center;
+  font-size: 1.6rem;
+  line-height: 1;
+  pointer-events: none;
+}
+#progress-runner i {
+  display: block;
+  font-style: normal;
+  scale: -1 1;
+  transform-origin: 50% 100%;
+}
+#progress-runner.hop i {
+  animation: hop 0.35s ease-out 2;
+}
+@keyframes hop {
+  0% {
+    transform: scaleY(0.82);
+  }
+  45% {
+    transform: translateY(-15px) rotate(9deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.game-world .quick-choice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 35%, #b9aeff66 50%, transparent 65%);
+  transform: translateX(-110%);
+}
+@media (hover: hover) {
+  .game-world .quick-choice:hover::after {
+    transform: translateX(110%);
+    transition: transform 0.55s ease-out;
+  }
+  .game-world .quick-choice:hover .card-emblem > span {
+    transform: translateY(-3px) scale(1.18) rotate(-7deg);
+  }
+  .game-on .expo-choice:hover {
+    transform: translateY(-3px);
+  }
+}
+.mission-enter .choice-group {
+  animation: slideUp 0.45s ease-out both;
+}
+.mission-enter .choice-group:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.mission-enter .choice-group:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.mission-enter .choice-group:nth-child(4) {
+  animation-delay: 0.3s;
+}
+.mission-enter .card-emblem {
+  animation: pop 0.45s 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+}
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+.nudge {
+  animation: nudge 0.4s ease-out;
+}
+@keyframes nudge {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+.pips {
+  display: inline-flex;
+  gap: 5px;
+}
+.pips i {
+  width: 14px;
+  height: 14px;
+  border-radius: 5px;
+  background: #e2deef;
+  rotate: 45deg;
+  scale: 0.75;
+}
+.pips i.on {
+  background: #1fd067;
+  box-shadow: 0 0 0 3px #31eb7c33;
+}
+.mission-status {
+  gap: 11px;
+}
+.mission-footer .primary {
+  position: relative;
+  overflow: hidden;
+}
+.mission-footer.ready .primary {
+  animation: ready 1.5s ease-in-out infinite;
+}
+@keyframes ready {
+  50% {
+    box-shadow:
+      0 4px 0 #1cc260,
+      0 0 0 6px #31eb7c40,
+      0 0 26px #31eb7c99;
+  }
+}
+.collect-flight.xp-flight {
+  width: auto;
+  height: auto;
+  padding: 8px 13px;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  background: #ffd477;
+  border-color: #fff6da;
+  color: #4a3205;
+}
+.collect-flight {
+  z-index: 71;
+  animation-duration: 0.8s;
+}
+.fresh-stamp .checkpoint-icon {
+  animation: slam 0.55s 0.2s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+
+/* Expo choices are event tickets: date stub, perforation, then the details. */
+.game-world .expo-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 12px;
+}
+.game-world .expo-choice {
+  --stub: 88px;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  min-height: 112px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  transition:
+    transform 0.18s,
+    border-color 0.18s;
+}
+.game-world .expo-choice .expo-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: none;
+  align-self: stretch;
+  width: var(--stub);
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: linear-gradient(160deg, #2c21b9, #100796);
+  box-shadow: none;
+  color: #fff;
+}
+.game-world .expo-day b {
+  font-size: 2.2rem;
+}
+.game-world .expo-day small {
+  font-size: 0.82rem;
+  color: #ffd477;
+}
+.game-world .expo-choice::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: calc(var(--stub) - 1px);
+  border-left: 2px dashed #ffffffb3;
+}
+/* Punched notches at both ends of the perforation. */
+.game-world .expo-choice::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(var(--stub) - 9px);
+  width: 18px;
+  background:
+    radial-gradient(circle at 50% 0, #fff 8px, transparent 8.5px),
+    radial-gradient(circle at 50% 100%, #fff 8px, transparent 8.5px);
+}
+.game-world .expo-choice .expo-details {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  padding: 14px 8px 14px 18px;
+}
+.game-world .expo-choice .expo-details strong {
+  font-size: 1.2rem;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #1b1a4a;
+}
+.game-world .expo-choice .expo-details small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: #565a75;
+}
+.game-world .expo-choice .expo-details .expo-time {
+  color: #2a1fb8;
+  font-weight: 750;
+}
+.game-world .expo-choice .tile-mark {
+  flex: none;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 16px 0 4px;
+}
+.game-world .expo-choice.selected {
+  background: linear-gradient(145deg, #f0fff5, #dff9e9);
+  border-color: #2dd36a;
+}
+
+/* ---------- Full-screen scenes ---------- */
+/* The screen underneath waits, so its entrance is still to come. */
+.scene-open #app * {
+  animation-play-state: paused !important;
+}
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  cursor: pointer;
+  animation: fadeIn 0.2s ease-out;
+  transition: opacity 0.28s;
+}
+.scene.leaving {
+  opacity: 0;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+.scene-skip {
+  position: absolute;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  translate: -50%;
+  z-index: 2;
+  padding: 8px 15px;
+  border-radius: 11px;
+  background: #0a0548cc;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.stamp-scene {
+  background: radial-gradient(circle at 50% 42%, #3f2fd0, #130a80 55%, #0a0548);
+}
+.scene-rays {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: 170vmax;
+  height: 170vmax;
+  margin: -85vmax;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#ffffff12 0 9deg, transparent 9deg 24deg);
+  animation: spin 40s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.scene-body {
+  position: relative;
+  width: min(420px, 88vw);
+  text-align: center;
+  animation: shake 0.3s 0.62s linear;
+}
+@keyframes shake {
+  25% {
+    transform: translate(-8px, 5px);
+  }
+  50% {
+    transform: translate(7px, -5px);
+  }
+  75% {
+    transform: translate(-4px, 3px);
+  }
+}
+.scene-kicker {
+  margin-bottom: 18px;
+  font-size: clamp(1.8rem, 7vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.book {
+  width: 250px;
+  margin: auto;
+  padding: 10px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #2d22b8, #150c78);
+  border: 2px solid #ffd477;
+  box-shadow: 0 26px 50px #04012e99;
+  animation: bookIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes bookIn {
+  from {
+    opacity: 0;
+    transform: translateY(70px) rotate(-9deg);
+  }
+}
+.book-page {
+  display: grid;
+  place-items: center;
+  height: 220px;
+  border-radius: 10px;
+  background:
+    repeating-radial-gradient(circle at 20% 110%, #10079614 0 1px, transparent 1px 11px),
+    repeating-radial-gradient(circle at 90% -10%, #0c9d4814 0 1px, transparent 1px 11px),
+    #fdf9ee;
+}
+.ink {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  border: 7px double #0b8a40;
+  color: #0b7437;
+  rotate: -12deg;
+  animation: slam 0.4s 0.3s cubic-bezier(0.6, 0, 0.9, 0.5) both;
+}
+.ink span {
+  font-size: 2.6rem;
+  line-height: 1.1;
+}
+.ink b {
+  font-size: 1.12rem;
+  font-weight: 900;
+}
+.ink small {
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: scale(3.2) rotate(16deg);
+  }
+}
+.scene-reward {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px 0 26px;
+  font-weight: 850;
+}
+.scene-reward > * {
+  padding: 9px 15px;
+  border-radius: 12px;
+  background: #ffd477;
+  color: #4a3205;
+  animation: pop 0.4s 0.85s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+}
+.scene-reward span {
+  background: #fff;
+  color: var(--blue);
+  animation-delay: 1.05s;
+}
+.scene-route {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 22px;
+}
+.scene-route::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 3px dashed #ffffff70;
+}
+.scene-route span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 0 -21px;
+  border-radius: 50%;
+  background: #2a1fb8;
+  border: 2px solid #a59afa;
+}
+.scene-route .done {
+  background: var(--green);
+  border-color: var(--green);
+  color: #0e4327;
+  font-weight: 900;
+}
+.scene-route .next {
+  border-color: var(--gold);
+  animation: arrive 0.45s 1.95s ease-out;
+}
+@keyframes arrive {
+  40% {
+    transform: scale(1.4);
+  }
+}
+/* Full width of the route, so a percentage move matches the stops. */
+.scene-plane {
+  position: absolute;
+  z-index: 1;
+  top: -20px;
+  left: -13px;
+  width: 100%;
+  text-align: left;
+  font-style: normal;
+  font-size: 1.7rem;
+  line-height: 1;
+  color: #fff;
+  animation: hopOver 0.9s 1.1s ease-in-out both;
+}
+@keyframes hopOver {
+  from {
+    transform: translate(var(--from), 0) rotate(0);
+  }
+  50% {
+    transform: translate(calc((var(--from) + var(--to)) / 2), -16px);
+  }
+  to {
+    transform: translate(var(--to), 0);
+  }
+}
+.scene-next {
+  margin-top: 16px;
+  font-weight: 750;
+  animation: fadeIn 0.3s 1.9s both;
+}
+
+.vault-scene {
+  background: #0a0548;
+}
+.vault-view {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, 100vh);
+  translate: -50% -50%;
+  animation: approach 2.6s 1.4s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+@keyframes approach {
+  from {
+    transform: scale(1.35);
+  }
+}
+.vault-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #fff6d5, #ffd47766 45%, transparent 75%);
+  opacity: 0;
+  animation: flash 1.1s 1.45s ease-out;
+}
+@keyframes flash {
+  20% {
+    opacity: 1;
+  }
+}
+.vault-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background:
+    repeating-linear-gradient(90deg, #ffffff0a 0 2px, transparent 2px 68px),
+    linear-gradient(180deg, #2b20b4, #120a72);
+  animation: doorLeft 1s 1.45s cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+.vault-door.left {
+  left: 0;
+  border-right: 7px solid #e9b04c;
+}
+.vault-door.right {
+  right: 0;
+  border-left: 7px solid #e9b04c;
+  animation-name: doorRight;
+}
+@keyframes doorLeft {
+  to {
+    transform: translateX(-102%);
+  }
+}
+@keyframes doorRight {
+  to {
+    transform: translateX(102%);
+  }
+}
+.vault-lock {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 216px;
+  height: 216px;
+  border-radius: 50%;
+  border: 9px solid #f0bd5e;
+  background: radial-gradient(circle, #372ac6, #150c78);
+  box-shadow: 0 20px 50px #04012eb3;
+  animation: unlock 0.65s 1.1s cubic-bezier(0.6, 0, 0.8, 0.4) both;
+}
+@keyframes unlock {
+  50% {
+    opacity: 1;
+    transform: rotate(120deg) scale(1.08);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(260deg) scale(1.7);
+  }
+}
+.vault-lock b {
+  font-size: 4rem;
+  line-height: 1;
+  color: #ffd477;
+}
+.vault-lock span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--green);
+  font-size: 1.4rem;
+  transform: rotate(calc(var(--i) * 90deg)) translateY(-99px)
+    rotate(calc(var(--i) * -90deg));
+  animation: keyIn 0.3s calc(0.2s + var(--i) * 0.2s) cubic-bezier(0.2, 0.9, 0.3, 1.6) both;
+}
+@keyframes keyIn {
+  from {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+
+/* ---------- Golden Ticket screen ---------- */
+.game-on .game-complete {
+  border: 1px solid #ffffff2b;
+  box-shadow:
+    0 0 0 6px #ffffff0a,
+    0 30px 70px #04012e99;
+}
+.score-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 500px;
+  margin: 22px auto 0;
+}
+.score-row div {
+  padding: 13px 6px 11px;
+  border-radius: 14px;
+  background: #ffffff1c;
+  border: 1px solid #ffffff33;
+  animation: pop 0.45s 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+.score-row div:nth-child(2) {
+  animation-delay: 0.42s;
+}
+.score-row div:nth-child(3) {
+  animation-delay: 0.54s;
+}
+.score-row b {
+  display: block;
+  font-size: 1.7rem;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #ffd477;
+}
+.score-row span {
+  font-size: 0.82rem;
+  color: #e4e0ff;
+}
+/* The ticket hovers. This layer floats, so the entrance and the mouse tilt
+   on the ticket itself are left alone. */
+.ticket-float {
+  --lift: 13px;
+  perspective: 900px;
+  animation: ticketHover 6s ease-in-out infinite;
+}
+@keyframes ticketHover {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.7deg);
+  }
+  50% {
+    transform: translateY(calc(var(--lift) * -1)) rotate(0.7deg);
+  }
+}
+.ticket-shadow {
+  display: block;
+  width: 72%;
+  height: 20px;
+  margin: 20px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #020014b3, transparent);
+  animation: shadowBreathe 6s ease-in-out infinite;
+}
+@keyframes shadowBreathe {
+  50% {
+    transform: scaleX(0.8);
+    opacity: 0.5;
+  }
+}
+[data-tilt] {
+  transition: rotate 0.2s ease-out;
+}
+.game-complete .complete-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  max-width: 880px;
+}
+.pass {
+  animation: passIn 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+@keyframes passIn {
+  from {
+    opacity: 0;
+    transform: translateY(60px) rotate(-7deg) scale(0.9);
+  }
+}
+/* A band of light passes over the foil. */
+.pass-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 38%, #ffffffb3 50%, transparent 62%);
+  animation: sweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.ticket-stamps {
+  gap: 10px;
+  max-width: 620px;
+  margin: 14px auto 0;
+}
+.badge {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 11px;
+  min-width: 0;
+  animation: slam 0.4s 0.6s cubic-bezier(0.6, 0, 0.9, 0.5) both;
+}
+.badge-1 {
+  animation-delay: 0.75s;
+}
+.badge-2 {
+  animation-delay: 0.9s;
+}
+.badge-3 {
+  animation-delay: 1.05s;
+}
+.badge-seal {
+  --seal: #31eb7c;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+}
+/* Two turned squares and a disc make the serrated edge of a seal. */
+.badge-seal::before,
+.badge-seal::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 9px;
+  background: var(--seal);
+}
+.badge-seal::before {
+  rotate: 22.5deg;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--seal) 45%, transparent);
+}
+.badge-seal::after {
+  rotate: 67.5deg;
+}
+.badge-seal i {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: #1a0f9c;
+  font-style: normal;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.badge-1 .badge-seal {
+  --seal: #6fb7ff;
+}
+.badge-2 .badge-seal {
+  --seal: #b59cff;
+}
+.badge-3 .badge-seal {
+  --seal: #ffd477;
+}
+.badge b {
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+/* Badges: the seal turns slowly while each icon takes its turn to perform. */
+.badge {
+  --turn: 0s;
+}
+.badge-1 {
+  --turn: 1.1s;
+}
+.badge-2 {
+  --turn: 2.2s;
+}
+.badge-3 {
+  --turn: 3.3s;
+}
+.badge-seal {
+  transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+}
+.badge:hover .badge-seal {
+  scale: 1.13;
+}
+.badge-seal::before {
+  animation: sealTurn 26s linear infinite;
+}
+.badge-seal::after {
+  animation: sealTurnB 26s linear infinite;
+}
+@keyframes sealTurn {
+  to {
+    rotate: 382.5deg;
+  }
+}
+@keyframes sealTurnB {
+  to {
+    rotate: 427.5deg;
+  }
+}
+.badge-seal i {
+  overflow: hidden;
+}
+.badge-seal i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 32%, #ffffff8c 50%, transparent 68%);
+  transform: translateX(-110%);
+  animation: badgeShine 5.5s var(--turn) ease-in-out infinite;
+}
+@keyframes badgeShine {
+  0% {
+    transform: translateX(-110%);
+  }
+  22%,
+  100% {
+    transform: translateX(110%);
+  }
+}
+.badge-seal em {
+  display: block;
+  font-style: normal;
+  animation: 5.5s var(--turn) ease-in-out infinite;
+}
+.badge-0 em {
+  animation-name: compassSeek;
+}
+.badge-1 em {
+  animation-name: capToss;
+}
+.badge-2 em {
+  animation-name: cupLift;
+}
+.badge-3 em {
+  animation-name: ticketFlip;
+}
+@keyframes compassSeek {
+  6% {
+    transform: rotate(48deg);
+  }
+  13% {
+    transform: rotate(-30deg);
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  27%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes capToss {
+  4% {
+    transform: translateY(3px) scaleY(0.9);
+  }
+  14% {
+    transform: translateY(-13px) rotate(-22deg);
+  }
+  24% {
+    transform: translateY(2px) rotate(5deg);
+  }
+  30%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes cupLift {
+  9% {
+    transform: scale(1.28) rotate(-9deg);
+  }
+  17% {
+    transform: scale(1.28) rotate(9deg);
+  }
+  28%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes ticketFlip {
+  26%,
+  100% {
+    transform: perspective(160px) rotateY(360deg);
+  }
+}
+
+/* ---------- Flags and the flight to Australia ---------- */
+.flag {
+  display: inline-block;
+  height: 1.15em;
+  width: auto;
+  border-radius: 0.16em;
+  vertical-align: -0.2em;
+}
+.route-art span {
+  white-space: nowrap;
+}
+.route-art .flag {
+  box-shadow: 0 0 0 1px #ffffff80;
+}
+.phone-row .flag {
+  margin-right: 5px;
+}
+.flight {
+  --arc: 46px;
+  --trip: 8s;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  margin: 15px 0 16px;
+  padding: 20px 26px 18px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #cfe3ff, #ece8ff 70%, #fff0dc);
+}
+.stop {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+.stop b {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #100796;
+}
+.stop small {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: #454a70;
+}
+.stop-flag {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  animation: flagFloat 5s ease-in-out infinite;
+}
+.stop-au .stop-flag {
+  animation-delay: -2.5s;
+}
+.stop-flag .flag {
+  position: relative;
+  height: 42px;
+  border-radius: 7px;
+  box-shadow: 0 7px 15px #10079640;
+}
+/* A ring marks take-off at one end and arrival at the other. */
+.stop-flag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  border: 2px solid #1fbf62;
+  opacity: 0;
+  animation: takeOff var(--trip) linear infinite;
+}
+.stop-au .stop-flag::before {
+  animation-name: arriveRing;
+}
+@keyframes flagFloat {
+  50% {
+    transform: translateY(-4px) rotate(-1.5deg);
+  }
+}
+@keyframes takeOff {
+  0% {
+    opacity: 0.9;
+    transform: none;
+  }
+  11%,
+  100% {
+    opacity: 0;
+    transform: scale(1.45, 1.6);
+  }
+}
+@keyframes arriveRing {
+  0%,
+  91% {
+    opacity: 0;
+    transform: none;
+  }
+  92% {
+    opacity: 0.9;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45, 1.6);
+  }
+}
+.lane {
+  position: relative;
+  height: var(--arc);
+  margin-top: 6px;
+}
+.lane > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lane path {
+  vector-effect: non-scaling-stroke;
+}
+.lane > svg path {
+  fill: none;
+  stroke: #100796;
+  stroke-opacity: 0.38;
+  stroke-width: 2;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+/* Steady speed across, quadratic easing up and down: together they trace the arc. */
+.fly-x {
+  position: absolute;
+  inset: 0;
+  animation: flyX var(--trip) linear infinite;
+}
+.fly-y {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  animation: flyY var(--trip) infinite;
+}
+@keyframes flyX {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  9%,
+  88% {
+    opacity: 1;
+  }
+  97%,
+  100% {
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes flyY {
+  0% {
+    transform: translateY(0) rotate(-13deg);
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  50% {
+    transform: translateY(calc(var(--arc) * -1)) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  100% {
+    transform: translateY(0) rotate(11deg);
+  }
+}
+.fly-float {
+  position: absolute;
+  animation: airFloat 2.6s ease-in-out infinite;
+}
+@keyframes airFloat {
+  50% {
+    transform: translateY(-6px) rotate(-2.5deg);
+  }
+}
+.airliner {
+  position: absolute;
+  width: 78px;
+  height: 33px;
+  left: -39px;
+  top: -19px;
+  filter: drop-shadow(0 7px 6px #10079638);
+}
+.trail {
+  position: absolute;
+  top: -2px;
+  right: 30px;
+  width: 92px;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, transparent, #31eb7c);
+}
+.cloud {
+  position: absolute;
+  z-index: -1;
+  left: 100%;
+  width: 74px;
+  height: 20px;
+  border-radius: 20px;
+  background: #fff;
+  opacity: 0.85;
+  animation: cloudDrift 17s linear infinite;
+}
+.cloud::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  bottom: 6px;
+  width: 34px;
+  height: 28px;
+  border-radius: 50%;
+  background: inherit;
+}
+.c1 {
+  top: 22px;
+}
+.c2 {
+  top: 78%;
+  scale: 0.7;
+  animation-duration: 23s;
+  animation-delay: -9s;
+}
+.c3 {
+  top: 52%;
+  scale: 0.5;
+  animation-duration: 29s;
+  animation-delay: -20s;
+}
+@keyframes cloudDrift {
+  to {
+    transform: translateX(-1100px);
+  }
+}
+@media (min-width: 681px) {
+  .game-complete .roadmap {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 10px;
+    padding: 24px;
+  }
+  .game-complete .roadmap > :not(.roadmap-action) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 680px) {
+  .quest-active .logo > span:last-child,
+  .done-screen .logo > span:last-child,
+  .quest-active #play-nav,
+  .done-screen #play-nav {
+    display: none;
+  }
+  #xp-hud {
+    flex: 1;
+    min-width: 0;
+    gap: 7px;
+    padding: 5px 9px 5px 5px;
+  }
+  #xp-hud > div {
+    flex: 1;
+    min-width: 0;
+  }
+  #xp-hud p {
+    gap: 6px;
+    font-size: 0.75rem;
+  }
+  #xp-rank {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #xp-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .xp-track {
+    width: 100%;
+  }
+  .nav {
+    gap: 2px;
+  }
+  .nav button {
+    white-space: nowrap;
+  }
+  #sound-toggle {
+    min-width: 40px;
+  }
+  .loot-xp {
+    left: 0;
+  }
+  .loot-rank {
+    top: 9%;
+    right: 0;
+  }
+  .quest-map {
+    padding: 18px 6px 15px;
+  }
+  .map-node {
+    width: 48px;
+    height: 48px;
+    font-size: 1.3rem;
+  }
+  .map-line {
+    top: 41px;
+  }
+  .quest-map b {
+    font-size: 0.82rem;
+  }
+  .quest-map small {
+    display: none;
+  }
+  .game-world .choice-group {
+    scroll-margin-top: 76px;
+  }
+  .ticket-float {
+    --lift: 9px;
+  }
+  .ticket-stamps {
+    gap: 4px;
+    max-width: 380px;
+  }
+  .badge-seal {
+    width: 70px;
+    height: 70px;
+  }
+  /* The route runs above the flags, so the aircraft has the full width. */
+  .flight {
+    --arc: 44px;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 14px 0;
+    padding: 34px 16px 14px;
+  }
+  .lane {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0 34px;
+  }
+  .stop-flag .flag {
+    height: 30px;
+    border-radius: 5px;
+  }
+  .stop b {
+    font-size: 1.15rem;
+  }
+  .airliner {
+    width: 58px;
+    height: 24px;
+    left: -29px;
+    top: -14px;
+  }
+  .trail {
+    right: 22px;
+    width: 48px;
+    height: 3px;
+  }
+  .badge-seal i {
+    width: 48px;
+    height: 48px;
+    font-size: 1.4rem;
+  }
+  .badge b {
+    font-size: 0.82rem;
+  }
+  .score-row b {
+    font-size: 1.4rem;
+  }
+  .score-row span {
+    font-size: 0.78rem;
+  }
+}
+
+/* Tall screens: show the whole ticket and fade the picture into the background. */
+@media (max-aspect-ratio: 4/5) {
+  .vault-view {
+    width: 158vw;
+    mask-image: linear-gradient(transparent, #000 18%, #000 80%, transparent);
+  }
+}
+@media (max-width: 360px) {
+  #xp-rank {
+    display: none;
+  }
+  .ticket-stamps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky *,
+  .rise,
+  .game-hero .loot,
+  .primary.cta span,
+  .primary::after,
+  .quest-map li,
+  .map-line i,
+  .mission-enter *,
+  .mission-footer .primary,
+  .fresh-stamp .checkpoint-icon,
+  .nudge,
+  #xp-hud,
+  .score-row div,
+  .pass,
+  .ticket-float,
+  .ticket-shadow,
+  .badge,
+  .badge-seal::before,
+  .badge-seal::after,
+  .badge-seal i::after,
+  .badge-seal em,
+  .flight *,
+  .stop-flag::before {
+    animation: none !important;
+  }
+  /* The aircraft rests at the top of its arc. */
+  .fly-x {
+    transform: translateX(50%);
+  }
+  .fly-y {
+    transform: translateY(calc(var(--arc) * -1));
+  }
+  .c1 {
+    left: 30%;
+  }
+  .badge-seal {
+    transition: none;
+  }
+  .comet,
+  .pass-paper::after,
+  .primary::after,
+  .map-line i,
+  .game-world .quick-choice::after {
+    display: none !important;
+  }
+  [data-tilt],
+  .event-tile {
+    transition: none;
+  }
+}

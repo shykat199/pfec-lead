@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#100796" />
+    <title>Road to Australia Quest | PFEC Global</title>
+    <meta
+      name="description"
+      content="Build your Australian study passport in four quick interactive missions and unlock a personalised Golden Ticket."
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/game.css" />
+  </head>
+  <body class="game-on">
+    <div class="sky" aria-hidden="true">
+      <i class="stars far"></i><i class="stars near"></i
+      ><i class="comet"></i><i class="comet two"></i>
+    </div>
+    <header>
+      <button class="logo" id="home-logo" aria-label="Road to Australia home">
+        <span class="logo-mark">P</span
+        ><span><b>PFEC GLOBAL</b><small>AUSTRALIA EDUCATION EXPO</small></span>
+      </button>
+      <div id="xp-hud" aria-hidden="true">
+        <span id="xp-icon">🧭</span>
+        <div>
+          <p><b id="xp-rank">Explorer</b><span><span id="xp-total">0</span> XP</span></p>
+          <div class="xp-track"><i id="xp-fill"></i></div>
+        </div>
+      </div>
+      <nav class="nav">
+        <button id="sound-toggle" aria-label="Sound effects" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor" />
+            <path class="sound-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+            <path class="sound-off" d="m16 9.5 5 5m0-5-5 5" />
+          </svg>
+        </button>
+        <button id="play-nav" class="active">Play</button
+        ><button id="dashboard-nav">
+          Demo leads <span id="lead-count">0</span>
+        </button>
+      </nav>
+    </header>
+    <main id="app" tabindex="-1"></main>
+    <footer>
+      <span>PFEC Global · January 2027 Education Expo</span
+      ><span
+        >Local prototype · Fictional details only · No real tickets or
+        bookings</span
+      >
+    </footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+    <script src="js/game.js"></script>
+    <script src="js/art.js"></script>
+    <script src="js/ticket.js"></script>
+    <script src="js/script.js"></script>
+  </body>
+</html>
