@@ -299,6 +299,8 @@ html:has(body.game-on) {
 }
 .quest-map {
   position: relative;
+  /* The plane's full-width track slides past the edge; keep it inside. */
+  overflow: hidden;
   margin-top: 16px;
   padding: 24px 12px 20px;
   border-radius: 20px;
@@ -1671,6 +1673,9 @@ html:has(body.game-on) {
 @media (max-width: 360px) {
   #xp-rank {
     display: none;
+  }
+  .quest-map b {
+    font-size: 0.72rem;
   }
   .ticket-stamps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
